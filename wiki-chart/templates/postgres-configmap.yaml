@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wiki-service.name" . }}-postgres-config
+  labels:
+    {{- include "wiki-service.labels" . | nindent 4 }}
+data:
+{{- range $k, $v := .Values.postgres.envConfig }}
+  {{ $k }}: "{{ $v }}"
+{{- end }}

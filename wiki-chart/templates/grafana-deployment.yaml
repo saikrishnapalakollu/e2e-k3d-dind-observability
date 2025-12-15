@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wiki-service.name" . }}-grafana
+  labels:
+    {{- include "wiki-service.labels" . | nindent 4 }}
+    app: grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+      app.kubernetes.io/name: {{ include "wiki-service.name" . }}
+  template:
+    metadata:
+      labels:
+        app: grafana
+        app.kubernetes.io/name: {{ include "wiki-service.name" . }}
+    spec:
+      containers:
+        - name: grafana
+          image: "{{ .Values.grafana.image.repository }}:{{ .Values.grafana.image.tag }}"
+          imagePullPolicy: {{ .Values.grafana.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.grafana.service.port }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "wiki-service.name" . }}-grafana-config
+          volumeMounts:
+            - name: grafana-datasource-volume
+              mountPath: /etc/grafana/provisioning/datasources
+            - name: grafana-dashboard-provider-volume
+              mountPath: /etc/grafana/provisioning/dashboards
+            - name: grafana-dashboards-volume
+              mountPath: /var/lib/grafana/dashboards
+      volumes:
+        - name: grafana-datasource-volume
+          configMap:
+            name: {{ include "wiki-service.name" . }}-grafana-datasource
+            items:
+              - key: datasource.yml
+                path: datasource.yml
+        - name: grafana-dashboard-provider-volume
+          configMap:
+            name: {{ include "wiki-service.name" . }}-grafana-dashboard-provider
+            items:
+              - key: dashboards.yml
+                path: dashboards.yml
+        - name: grafana-dashboards-volume
+          configMap:
+            name: {{ include "wiki-service.name" . }}-grafana-dashboards

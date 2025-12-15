@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wiki-service.name" . }}-postgres
+  labels:
+    {{- include "wiki-service.labels" . | nindent 4 }}
+    app: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+      app.kubernetes.io/name: {{ include "wiki-service.name" . }}
+  template:
+    metadata:
+      labels:
+        app: postgres
+        app.kubernetes.io/name: {{ include "wiki-service.name" . }}
+    spec:
+      containers:
+        - name: postgres
+          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+          imagePullPolicy: {{ .Values.postgres.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.postgres.service.port }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "wiki-service.name" . }}-postgres-config
+            - secretRef:
+                name: {{ include "wiki-service.name" . }}-postgres-secret
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+{{- if .Values.postgres.persistence.enabled }}
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: {{ include "wiki-service.name" . }}-postgres-pvc
+{{- else }}
+        - name: postgres-data
+          emptyDir: {}
+{{- end }}

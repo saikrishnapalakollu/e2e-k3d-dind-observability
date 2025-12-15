@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wiki-service.name" . }}-fastapi
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "10"
+    "helm.sh/hook-delete-policy": before-hook-creation
+  labels:
+    {{- include "wiki-service.labels" . | nindent 4 }}
+    app: app
+spec:
+  replicas: {{ .Values.fastapi.replicaCount }}
+  selector:
+    matchLabels:
+      app: app
+      app.kubernetes.io/name: {{ include "wiki-service.name" . }}
+  template:
+    metadata:
+      labels:
+        app: app
+        app.kubernetes.io/name: {{ include "wiki-service.name" . }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ .Values.fastapi.image_name }}"
+          imagePullPolicy: {{ .Values.fastapi.image_pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.fastapi.service.targetPort }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "wiki-service.name" . }}-fastapi-config
+            - secretRef:
+                name: {{ include "wiki-service.name" . }}-fastapi-secret

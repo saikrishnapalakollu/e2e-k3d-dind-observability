@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "wiki-service.name" . }}-traefik-ingress
+  labels:
+    {{- include "wiki-service.labels" . | nindent 4 }}
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - path: /grafana
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "wiki-service.name" . }}-grafana
+                port:
+                  number: {{ .Values.grafana.service.port }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "wiki-service.name" . }}-fastapi
+                port:
+                  number: {{ .Values.fastapi.service.port }}

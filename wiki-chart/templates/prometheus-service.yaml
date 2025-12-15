@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "wiki-service.name" . }}-prometheus
+  labels:
+    {{- include "wiki-service.labels" . | nindent 4 }}
+    app: prometheus
+spec:
+  type: {{ .Values.prometheus.service.type | default "ClusterIP" }}
+  selector:
+    app: prometheus
+    app.kubernetes.io/name: {{ include "wiki-service.name" . }}
+  ports:
+    - port: {{ .Values.prometheus.service.port }}
+      targetPort: {{ .Values.prometheus.service.port }}
+      protocol: TCP
+      name: http

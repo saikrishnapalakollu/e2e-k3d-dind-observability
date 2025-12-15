@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "wiki-service.name" . }}-grafana-config
+  labels:
+    {{- include "wiki-service.labels" . | nindent 4 }}
+data:
+{{- range $k, $v := .Values.grafana.envConfig }}
+  {{ $k }}: "{{ $v }}"
+{{- end }}
